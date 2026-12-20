@@ -30,7 +30,6 @@
       --paper: #fffafd;
       --panel: var(--theme-soft);
       --danger: #d84b4b;
-      --ok: #2f8f5a;
       --shadow: 0 10px 28px rgba(31, 25, 16, .14);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -197,7 +196,7 @@
     .budget-results .entry-name { display: block; white-space: normal; overflow-wrap: anywhere; }
     .budget-results .amount-wrap { text-align: right; overflow-wrap: anywhere; }
     .budget-results .budget-plan-item { display: block; }
-    .budget-results details:last-child { border-bottom: 0; }
+    .budget-results details:not(.budget-group):last-child { border-bottom: 0; }
     .result-summary { padding: 12px; list-style: none; }
     .result-summary::-webkit-details-marker { display: none; }
     .result-heading {
@@ -274,7 +273,7 @@
     }
 
     .summary-value.minus { color: var(--danger); }
-    .summary-value.plus { color: var(--ok); }
+    .summary-value.plus { color: var(--theme-ink); }
 
     .budget-row {
       display: grid;
@@ -848,7 +847,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .budget-total-card strong.plus { color: var(--ok); }
+    .budget-total-card strong.plus { color: var(--theme-ink); }
     .budget-total-card strong.minus { color: var(--danger); }
 
     .budget-total-detail {
@@ -1069,7 +1068,7 @@
     }
 
     .diff-up { color: var(--danger); }
-    .diff-down { color: var(--ok); }
+    .diff-down { color: var(--theme-ink); }
 
     .modal {
       position: fixed;

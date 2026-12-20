@@ -1384,6 +1384,10 @@
         <input type="hidden" id="editId">
         <label class="budget-link-field">
           <span class="field-label">使った予算</span>
+          <select class="select" id="editBudgetGroup" required></select>
+        </label>
+        <label class="budget-link-field" id="editBudgetItemField">
+          <span class="field-label">予算の小項目</span>
           <select class="select" id="editBudget" required></select>
         </label>
         <div class="two-col">
@@ -1803,35 +1807,40 @@
       const date = $(editing ? "editDate" : "dateInput").value;
       const period = date ? periodKeyForDate(new Date(`${date}T00:00:00`)) : currentPeriod;
       const previous = value ?? select.value;
-      let plans = budgetPlanRowsForPeriod(period);
+      const plans = budgetPlanRowsForPeriod(period);
+      const groups = $(editing ? "editBudgetGroup" : "entryBudgetGroup");
+      let group = groups.value;
+      if (value?.startsWith("plan:")) {
+        group = plans.find((plan) => `plan:${plan.id}` === value)?.category ?? "";
+      } else if (value === "outside" || value === "unassigned") {
+        group = value;
+      }
+      groups.replaceChildren(new Option("カテゴリーを選ぶ", ""));
+      categories.filter((cat) => plans.some((plan) => plan.category === cat.id))
+        .forEach((cat) => groups.add(new Option(cat.label, cat.id)));
+      groups.add(new Option("予算外の支出", "outside"));
+      if (editing) groups.add(new Option("未割り当て", "unassigned"));
+      groups.value = Array.from(groups.options).some((option) => option.value === group) ? group : "";
+
+      const groupPlans = plans.filter((plan) => plan.category === groups.value);
+      $(editing ? "editBudgetItemField" : "entryBudgetItemField").hidden = !groupPlans.length;
+      select.disabled = !groupPlans.length;
       select.replaceChildren(new Option("小項目を選ぶ", ""));
-      if (editing) {
-        select.add(new Option("予算外の支出", "outside"));
-        select.add(new Option("未割り当て", "unassigned"));
-      } else {
-        const groups = $("entryBudgetGroup");
-        const group = groups.value;
-        groups.replaceChildren(new Option("カテゴリーを選ぶ", ""));
-        categories.filter((cat) => plans.some((plan) => plan.category === cat.id))
-          .forEach((cat) => groups.add(new Option(cat.label, cat.id)));
-        groups.add(new Option("予算外の支出", "outside"));
-        groups.value = Array.from(groups.options).some((option) => option.value === group) ? group : "";
-        plans = plans.filter((plan) => plan.category === groups.value);
-        const outside = groups.value === "outside";
-        $("entryBudgetItemField").hidden = !plans.length;
-        select.disabled = !plans.length;
-        if (outside) select.add(new Option("予算外の支出", "outside"));
+      if (groups.value === "outside" || groups.value === "unassigned") {
+        select.add(new Option(groups.selectedOptions[0].text, groups.value));
+        select.value = groups.value;
+        syncBudgetChoice(editing);
+        return;
       }
       const actual = actualCategoryRowsForPeriod(period);
-      plans.forEach((plan) => {
+      groupPlans.forEach((plan) => {
         const spent = sumAmounts(actual.filter((entry) => entry.budgetPlanId === plan.id));
         select.add(new Option(
-          `${editing ? category(plan.category).label + " / " : ""}${plan.memo || "小項目なし"}（残り ${yen.format(plan.amount - spent)}円）`,
+          `${plan.memo || "小項目なし"}（残り ${yen.format(plan.amount - spent)}円）`,
           `plan:${plan.id}`
         ));
       });
-      select.value = !editing && $("entryBudgetGroup").value === "outside" ? "outside"
-        : Array.from(select.options).some((option) => option.value === previous) ? previous : "";
+      select.value = Array.from(select.options).some((option) => option.value === previous) ? previous : "";
       syncBudgetChoice(editing);
     }
 
@@ -2706,6 +2715,7 @@
     $("entryBudgetGroup").addEventListener("change", () => updateBudgetChoice(false, ""));
     $("entryBudget").addEventListener("change", () => syncBudgetChoice());
     $("editDate").addEventListener("change", () => updateBudgetChoice(true));
+    $("editBudgetGroup").addEventListener("change", () => updateBudgetChoice(true, ""));
     $("editBudget").addEventListener("change", () => syncBudgetChoice(true));
 
     $("presetInput").addEventListener("change", (event) => {

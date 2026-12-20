@@ -9,6 +9,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="apple-touch-icon.png">
   <title>家計簿</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&amp;display=swap">
   <style>
     :root {
       color-scheme: light;
@@ -24,7 +25,7 @@
       --ink: #171717;
       --muted: #7a7a7a;
       --line: #d9dde2;
-      --paper: #fffdf9;
+      --paper: #fffaf8;
       --panel: #f7f1e8;
       --danger: #d84b4b;
       --ok: #2f8f5a;
@@ -38,7 +39,8 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-family: "Zen Maru Gothic", ui-rounded, "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro",
+        "Hiragino Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background: #0b0b0b;
       color: var(--ink);
       letter-spacing: 0;
@@ -69,10 +71,19 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 10px;
-      background: var(--theme-gradient);
-      color: #fff;
-      box-shadow: 0 1px 0 rgba(0,0,0,.08);
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 54px;
+      overflow: hidden;
+      background: linear-gradient(#ffffff38, #ffffff38), var(--theme-gradient);
+      color: #312338;
+    }
+
+    .topbar-wave {
+      position: absolute;
+      inset: auto 0 -1px;
+      width: 100%;
+      height: 50px;
+      fill: var(--paper);
+      pointer-events: none;
     }
 
     .topline {
@@ -87,13 +98,15 @@
       height: 44px;
       display: grid;
       place-items: center;
-      border-radius: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.53);
       color: currentColor;
       font-size: 28px;
       line-height: 1;
     }
 
     .title {
+      margin: 0;
       text-align: center;
       font-size: 21px;
       font-weight: 500;
@@ -106,12 +119,12 @@
       margin-top: 4px;
       text-align: center;
       font-size: 12px;
-      color: rgba(255,255,255,.86);
+      color: #3c2b41;
     }
 
     .payment-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 7px;
       margin-top: 12px;
     }
@@ -120,8 +133,8 @@
       min-height: 40px;
       padding: 8px 6px;
       border-radius: 8px;
-      background: rgba(255,255,255,.22);
-      color: #fff;
+      background: rgba(255,255,255,.53);
+      color: #312338;
       font-size: 13px;
       display: grid;
       gap: 2px;
@@ -139,9 +152,25 @@
       font-weight: 700;
     }
 
-    .topbar.input-mode .payment-tabs {
+    .topbar.focus-mode .payment-tabs {
       display: none;
     }
+
+    .nav-btn .nav-label { font-size: 11px; }
+    .budget-link-field { display: grid; gap: 4px; }
+    .budget-link-field[hidden] { display: none; }
+    .payment-tab strong { font-size: 12px; }
+    .payment-tab span { overflow-wrap: anywhere; }
+    .budget-row[hidden] { display: none; }
+    #entryCategoryStep[hidden] { display: none; }
+    .budget-results { margin-bottom: 22px; }
+    .budget-results details { border-bottom: 1px solid var(--line); }
+    .budget-results summary { cursor: pointer; overflow-wrap: anywhere; }
+    .budget-results .entry { text-align: left; }
+    .budget-results .entry-main { grid-template-columns: minmax(0, 1fr); }
+    .budget-results .entry-name { display: block; white-space: normal; overflow-wrap: anywhere; }
+    .budget-results .amount-wrap { text-align: right; overflow-wrap: anywhere; }
+    .budget-results .budget-plan-item { display: block; }
 
     .summary {
       display: grid;
@@ -304,18 +333,19 @@
       width: min(100vw, 520px);
       z-index: 25;
       padding: 8px 10px calc(8px + var(--safe-bottom));
-      background: var(--theme-gradient);
+      background: var(--paper);
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 4px;
-      color: #fff;
-      box-shadow: 0 -1px 0 rgba(0,0,0,.08);
+      color: #594b5c;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -3px 20px rgba(64,38,60,.10);
     }
 
     .nav-btn {
       min-height: 46px;
       border-radius: 8px;
-      color: #fff;
+      color: inherit;
       display: grid;
       place-items: center;
       font-size: 24px;
@@ -323,7 +353,8 @@
     }
 
     .nav-btn.active {
-      background: rgba(255,255,255,.18);
+      background: var(--theme-soft);
+      color: #312338;
     }
 
     .panel-pad {
@@ -720,29 +751,11 @@
 
     .budget-total-card {
       display: grid;
-      gap: 4px;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--theme-soft);
-      border: 1px solid rgba(0,0,0,.05);
-    }
-
-    .budget-page-title {
-      display: grid;
-      gap: 3px;
-      padding: 4px 0 0;
-    }
-
-    .budget-page-title h1 {
-      margin: 0;
-      font-size: 24px;
-      line-height: 1.2;
-    }
-
-    .budget-page-title p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 12px;
+      gap: 8px;
+      margin-inline: -12px;
+      padding: 16px 16px 20px;
+      background: linear-gradient(180deg, var(--paper), var(--theme-soft));
+      text-align: center;
     }
 
     .budget-total-card span {
@@ -751,7 +764,8 @@
     }
 
     .budget-total-card strong {
-      font-size: 26px;
+      font-size: 32px;
+      overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
     }
 
@@ -850,9 +864,7 @@
 
     .budget-plan-main > span {
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .budget-plan-main small {
@@ -1032,16 +1044,19 @@
       <div class="topline">
         <button class="icon-btn" id="prevMonth" aria-label="前の月">‹</button>
         <div>
-          <div class="title" id="monthTitle">202606</div>
+          <h1 class="title" id="monthTitle">予算</h1>
           <div class="period" id="periodLabel">5/28 - 6/27</div>
         </div>
         <button class="icon-btn" id="nextMonth" aria-label="次の月">›</button>
       </div>
       <div class="payment-tabs" id="paymentTabs"></div>
+      <svg class="topbar-wave" viewBox="0 0 400 50" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 45 C55 0 112 3 177 10 S330 40 400 0 V50 H0 Z"/>
+      </svg>
     </header>
 
     <main class="main">
-      <section class="view active" data-view="list">
+      <section class="view" data-view="list">
         <div class="summary">
           <div class="summary-card">
             <div class="summary-label">使った/予定</div>
@@ -1052,7 +1067,7 @@
             <div class="summary-value plus" id="remainValue">0</div>
           </div>
         </div>
-        <div class="budget-row">
+        <div class="budget-row" id="paymentBudgetRow">
           <label>
             <span class="field-label">この支払い方法の予算</span>
             <input class="input" id="budgetInput" inputmode="numeric" placeholder="70000">
@@ -1069,6 +1084,14 @@
             <p id="entryPeriodHint">今月分の支出</p>
           </div>
           <form class="form-grid" id="entryForm">
+            <label class="budget-link-field">
+              <span class="entry-step-title">どの予算から使う？</span>
+              <select class="select" id="entryBudgetGroup" required></select>
+            </label>
+            <label class="budget-link-field" id="entryBudgetItemField">
+              <span class="field-label">予算の小項目</span>
+              <select class="select" id="entryBudget" required></select>
+            </label>
             <div class="preset-row entry-quick-fill">
               <label>
                 <span class="field-label">よくある出費から呼び出す</span>
@@ -1091,7 +1114,7 @@
               </label>
             </div>
 
-            <div class="entry-step">
+            <div class="entry-step" id="entryCategoryStep">
               <div class="entry-step-title"><span class="entry-step-number">3</span><span>カテゴリー</span></div>
               <select class="select visually-hidden-select" id="categoryInput" aria-label="カテゴリー"></select>
               <div class="entry-choice-grid category-choices" id="categoryChoices"></div>
@@ -1130,6 +1153,8 @@
 
       <section class="view" data-view="report">
         <div class="panel-pad">
+          <h1 class="section-title">予算の結果</h1>
+          <div class="budget-results budget-plan-list" id="budgetResults"></div>
           <div class="section-title">月別の合計</div>
           <div class="month-total-list" id="monthTotalList"></div>
           <div class="section-title">項目別 比較表</div>
@@ -1205,12 +1230,8 @@
         </div>
       </section>
 
-      <section class="view" data-view="budgetPlan">
+      <section class="view active" data-view="budgetPlan">
         <div class="panel-pad settings-stack">
-          <div class="budget-page-title">
-            <h1>予算</h1>
-            <p>カテゴリーごとの予算と、家計簿を引いた残りを確認できます。</p>
-          </div>
           <div class="budget-total-card">
             <span id="budgetPlanMonthLabel">今月の残り予算</span>
             <strong id="budgetPlanGrandTotal">0円</strong>
@@ -1268,10 +1289,10 @@
     </main>
 
     <nav class="bottom-nav" aria-label="メニュー">
-      <button class="nav-btn active" data-nav="list" aria-label="一覧">☰</button>
-      <button class="nav-btn" id="quickAdd" data-nav="add" aria-label="追加">＋</button>
-      <button class="nav-btn" data-nav="report" aria-label="集計">◕</button>
-      <button class="nav-btn" data-nav="budgetPlan" aria-label="予算">¥</button>
+      <button class="nav-btn active" data-nav="budgetPlan"><span aria-hidden="true">¥</span><span class="nav-label">予算</span></button>
+      <button class="nav-btn" data-nav="add"><span aria-hidden="true">＋</span><span class="nav-label">入力</span></button>
+      <button class="nav-btn" data-nav="report"><span aria-hidden="true">◕</span><span class="nav-label">結果</span></button>
+      <button class="nav-btn" data-nav="list" aria-label="一覧">☰</button>
       <button class="nav-btn" data-nav="common" aria-label="よくある出費">☆</button>
       <button class="nav-btn" data-nav="settings" aria-label="設定">⚙</button>
     </nav>
@@ -1282,6 +1303,10 @@
       <h2>編集</h2>
       <form class="form-grid" id="editForm">
         <input type="hidden" id="editId">
+        <label class="budget-link-field">
+          <span class="field-label">使った予算</span>
+          <select class="select" id="editBudget" required></select>
+        </label>
         <div class="two-col">
           <label>
             <span class="field-label">日付</span>
@@ -1416,7 +1441,8 @@
     let state = loadState();
     let currentPeriod = periodKeyForDate(new Date());
     let currentPayment = "d";
-    let currentView = "add";
+    let showAllPayments = true;
+    let currentView = "budgetPlan";
     let calculatorValue = "";
     let calculatorTarget = "amountInput";
     const expandedReportCategories = new Set();
@@ -1643,14 +1669,11 @@
       const month = Number(currentPeriod.slice(4, 6));
       const theme = monthlyThemes[month - 1];
       const root = document.documentElement;
-      const viewTheme = currentView === "budgetPlan"
-        ? { start: "#4aa6a0", end: "#4f8fc6", soft: "#edf9f7" }
-        : theme;
-      root.style.setProperty("--theme-start", viewTheme.start);
-      root.style.setProperty("--theme-end", viewTheme.end);
-      root.style.setProperty("--theme-soft", viewTheme.soft);
-      root.style.setProperty("--sand", viewTheme.start);
-      root.style.setProperty("--sand-dark", viewTheme.end);
+      root.style.setProperty("--theme-start", theme.start);
+      root.style.setProperty("--theme-end", theme.end);
+      root.style.setProperty("--theme-soft", theme.soft);
+      root.style.setProperty("--sand", theme.start);
+      root.style.setProperty("--sand-dark", theme.end);
       $("periodLabel").dataset.theme = theme.name;
     }
 
@@ -1686,6 +1709,63 @@
       return state.budgetPlans.filter((item) => item.period === period);
     }
 
+    function budgetForEntry(entry) {
+      return budgetPlanRowsForPeriod(entry.period).find((item) => item.id === entry.budgetPlanId);
+    }
+
+    function sumAmounts(rows) {
+      return rows.reduce((total, row) => total + row.amount, 0);
+    }
+
+    function updateBudgetChoice(editing = false, value) {
+      const select = $(editing ? "editBudget" : "entryBudget");
+      const date = $(editing ? "editDate" : "dateInput").value;
+      const period = date ? periodKeyForDate(new Date(`${date}T00:00:00`)) : currentPeriod;
+      const previous = value ?? select.value;
+      let plans = budgetPlanRowsForPeriod(period);
+      select.replaceChildren(new Option("小項目を選ぶ", ""));
+      if (editing) {
+        select.add(new Option("予算外の支出", "outside"));
+        select.add(new Option("未割り当て", "unassigned"));
+      } else {
+        const groups = $("entryBudgetGroup");
+        const group = groups.value;
+        groups.replaceChildren(new Option("カテゴリーを選ぶ", ""));
+        categories.filter((cat) => plans.some((plan) => plan.category === cat.id))
+          .forEach((cat) => groups.add(new Option(cat.label, cat.id)));
+        groups.add(new Option("予算外の支出", "outside"));
+        groups.value = Array.from(groups.options).some((option) => option.value === group) ? group : "";
+        plans = plans.filter((plan) => plan.category === groups.value);
+        const outside = groups.value === "outside";
+        $("entryBudgetItemField").hidden = !plans.length;
+        select.disabled = !plans.length;
+        if (outside) select.add(new Option("予算外の支出", "outside"));
+      }
+      const actual = actualCategoryRowsForPeriod(period);
+      plans.forEach((plan) => {
+        const spent = sumAmounts(actual.filter((entry) => entry.budgetPlanId === plan.id));
+        select.add(new Option(
+          `${editing ? category(plan.category).label + " / " : ""}${plan.memo || "小項目なし"}（残り ${yen.format(plan.amount - spent)}円）`,
+          `plan:${plan.id}`
+        ));
+      });
+      select.value = !editing && $("entryBudgetGroup").value === "outside" ? "outside"
+        : Array.from(select.options).some((option) => option.value === previous) ? previous : "";
+      syncBudgetChoice(editing);
+    }
+
+    function syncBudgetChoice(editing = false) {
+      const value = $(editing ? "editBudget" : "entryBudget").value;
+      const plan = value.startsWith("plan:") && state.budgetPlans.find((item) => item.id === value.slice(5));
+      const categoryInput = $(editing ? "editCategory" : "categoryInput");
+      if (plan) categoryInput.value = plan.category;
+      categoryInput.disabled = Boolean(plan);
+      if (!editing) {
+        $("entryCategoryStep").hidden = Boolean(plan);
+        syncEntryChoiceButtons();
+      }
+    }
+
     function categoryTotalForPeriod(period, categoryId) {
       return actualCategoryRowsForPeriod(period)
         .filter((entry) => entry.category === categoryId)
@@ -1697,16 +1777,23 @@
     }
 
     function currentEntries() {
-      return entriesForPeriod().filter((entry) => entry.payment === currentPayment);
+      return entriesForPeriod().filter((entry) => showAllPayments || entry.payment === currentPayment);
+    }
+
+    function newestEntriesFirst(a, b) {
+      return b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0);
     }
 
     function render() {
       const bounds = periodBounds(currentPeriod);
       applyMonthlyTheme();
-      document.querySelector(".topbar").classList.toggle("input-mode", currentView === "add");
+      document.querySelector(".topbar").classList.toggle("focus-mode", currentView !== "list");
       if (currentView === "budgetPlan") {
         $("monthTitle").textContent = "予算";
-        $("periodLabel").textContent = `${labelMonth(currentPeriod)}のカテゴリー予算`;
+        $("periodLabel").textContent = `${currentPeriod.slice(0, 4)}年${labelMonth(currentPeriod)}`;
+      } else if (currentView === "report") {
+        $("monthTitle").textContent = "結果";
+        $("periodLabel").textContent = `${currentPeriod.slice(0, 4)}年${labelMonth(currentPeriod)}`;
       } else if (currentView === "add") {
         $("monthTitle").textContent = "支出を入力";
         $("periodLabel").textContent = `${labelMonth(currentPeriod)}分`;
@@ -1719,6 +1806,7 @@
       renderBudget();
       renderList();
       renderReport();
+      renderBudgetResults();
       renderPresets();
       renderBudgetPlans();
       syncFormDefaults();
@@ -1727,16 +1815,19 @@
     function renderPaymentTabs() {
       const container = $("paymentTabs");
       container.innerHTML = "";
-      payments.forEach((payment) => {
+      [{ id: "", label: "すべて" }, ...payments].forEach((payment) => {
+        const isAll = !payment.id;
         const used = entriesForPeriod()
-          .filter((entry) => entry.payment === payment.id && isBudgetImpact(entry))
+          .filter((entry) => (isAll || entry.payment === payment.id) && isBudgetImpact(entry))
           .reduce((sum, entry) => sum + entry.amount, 0);
-        const remain = getBudget(payment.id) - used;
+        const active = isAll ? showAllPayments : !showAllPayments && payment.id === currentPayment;
         const button = document.createElement("button");
-        button.className = `payment-tab${payment.id === currentPayment ? " active" : ""}`;
-        button.innerHTML = `<strong>${payment.label}</strong><span>${yen.format(remain)}円</span>`;
+        button.className = `payment-tab${active ? " active" : ""}`;
+        button.setAttribute("aria-pressed", String(active));
+        button.innerHTML = `<strong>${payment.label}</strong><span>${isAll ? "支出 " : ""}${yen.format(isAll ? used : getBudget(payment.id) - used)}円</span>`;
         button.addEventListener("click", () => {
-          currentPayment = payment.id;
+          showAllPayments = isAll;
+          if (!isAll) currentPayment = payment.id;
           currentView = "list";
           activateView();
           render();
@@ -1749,21 +1840,22 @@
       const used = currentEntries()
         .filter(isBudgetImpact)
         .reduce((sum, entry) => sum + entry.amount, 0);
-      const budget = getBudget();
+      const budget = showAllPayments ? payments.reduce((total, payment) => total + getBudget(payment.id), 0) : getBudget();
       const remain = budget - used;
       $("spentValue").textContent = `-${yen.format(used)}`;
       $("remainValue").textContent = yen.format(remain);
       $("remainValue").classList.toggle("minus", remain < 0);
       $("remainValue").classList.toggle("plus", remain >= 0);
       $("budgetInput").value = budget || "";
+      $("paymentBudgetRow").hidden = showAllPayments;
     }
 
     function renderList() {
       const list = $("entryList");
-      const rows = currentEntries().sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+      const rows = currentEntries().sort(newestEntriesFirst);
       list.innerHTML = "";
       if (!rows.length) {
-        list.innerHTML = `<div class="empty">まだ入力がありません。<br>下の「＋」から追加できます。</div>`;
+        list.innerHTML = `<div class="empty">この期間の明細はありません。</div>`;
         return;
       }
       rows.forEach((entry) => {
@@ -1777,6 +1869,7 @@
             <span class="cat-dot" style="background:${cat.color}">${cat.icon}</span>
             <span class="entry-text">
               <span class="entry-name">${entry.planned ? "🔒" : ""}${formatShortDate(entry.date)} ${suicaPrefix}${escapeHtml(entry.memo || cat.label)}</span>
+              ${showAllPayments ? `<small class="note">${escapeHtml(paymentLabel(entry.payment))}</small>` : ""}
             </span>
           </span>
           <span class="amount-wrap">
@@ -1808,7 +1901,7 @@
         const paymentBreakdown = payments.map((payment) => {
           const paymentRows = categoryRows
             .filter((entry) => entry.payment === payment.id)
-            .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+            .sort(newestEntriesFirst);
           const paymentActual = paymentRows.filter((entry) => !entry.planned).reduce((sum, entry) => sum + entry.amount, 0);
           const paymentWithPlan = paymentRows.reduce((sum, entry) => sum + entry.amount, 0);
           const details = paymentRows.length
@@ -1905,7 +1998,7 @@
       $("suicaInput").checked = preset.type === "suica_use";
       $("plannedInput").checked = preset.planned;
       updateAmountPreview();
-      syncEntryChoiceButtons();
+      syncBudgetChoice();
     }
 
     function saveCurrentPreset() {
@@ -1944,7 +2037,7 @@
       const budgetTotal = rows.reduce((sum, item) => sum + item.amount, 0);
       const spentTotal = actualTotalForPeriod(currentPeriod);
       const remainingTotal = budgetTotal - spentTotal;
-      $("budgetPlanMonthLabel").textContent = `${labelMonth(currentPeriod)}の残り予算`;
+      $("budgetPlanMonthLabel").textContent = `${labelMonth(currentPeriod)}の残り予算（全支出を反映）`;
       $("budgetPlanGrandTotal").textContent = `${yen.format(remainingTotal)}円`;
       $("budgetPlanGrandTotal").classList.toggle("minus", remainingTotal < 0);
       $("budgetPlanGrandTotal").classList.toggle("plus", remainingTotal >= 0);
@@ -1956,7 +2049,8 @@
       categories.forEach((cat) => {
         const categoryRows = rows.filter((item) => item.category === cat.id);
         const categoryBudget = categoryRows.reduce((sum, item) => sum + item.amount, 0);
-        const categorySpent = categoryTotalForPeriod(currentPeriod, cat.id);
+        const categorySpent = sumAmounts(actualCategoryRowsForPeriod(currentPeriod)
+          .filter((entry) => budgetForEntry(entry)?.category === cat.id));
         const categoryRemaining = categoryBudget - categorySpent;
         const group = document.createElement("div");
         group.className = "budget-group";
@@ -1974,12 +2068,14 @@
           group.insertAdjacentHTML("beforeend", `<div class="budget-plan-item"><span class="note">予算項目はまだありません</span><span></span><span></span></div>`);
         } else {
           categoryRows.forEach((item) => {
+            const spent = sumAmounts(actualCategoryRowsForPeriod(currentPeriod)
+              .filter((entry) => entry.budgetPlanId === item.id));
             const row = document.createElement("div");
             row.className = "budget-plan-item";
             row.innerHTML = `
               <div class="budget-plan-main">
                 <span>${escapeHtml(item.memo || "小項目なし")}</span>
-                <small>${cat.label}の予算</small>
+                <small>使用 ${yen.format(spent)}円 / 残り ${yen.format(item.amount - spent)}円</small>
               </div>
               <button class="budget-amount-edit" type="button" aria-label="予算項目を編集">
                 <span>${yen.format(item.amount)}円</span>
@@ -1989,6 +2085,10 @@
             `;
             row.querySelector(".budget-amount-edit").addEventListener("click", () => openBudgetPlanEdit(item.id));
             row.querySelector(".mini-delete").addEventListener("click", () => {
+              if (state.entries.some((entry) => entry.budgetPlanId === item.id)) {
+                alert("この予算には支出があります。結果の明細から支出の予算を変更してから削除してください。");
+                return;
+              }
               if (!confirm("この予算項目を削除しますか？")) return;
               state.budgetPlans = state.budgetPlans.filter((saved) => saved.id !== item.id);
               persist();
@@ -1999,6 +2099,66 @@
         }
         list.appendChild(group);
       });
+    }
+
+    function renderBudgetResults() {
+      const results = $("budgetResults");
+      const plans = budgetPlanRowsForPeriod();
+      const actual = actualCategoryRowsForPeriod(currentPeriod);
+      const outside = actual.filter((entry) => !budgetForEntry(entry) && entry.budgetOutside);
+      const unassigned = actual.filter((entry) => !budgetForEntry(entry) && !entry.budgetOutside);
+      const budget = sumAmounts(plans);
+      const remaining = budget - sumAmounts(actual);
+      results.innerHTML = `
+        <div class="budget-total-card">
+          <span>全支出を引いた残り</span>
+          <strong class="${remaining < 0 ? "minus" : "plus"}">${yen.format(remaining)}円</strong>
+          <div class="budget-total-detail">
+            <span>予算 ${yen.format(budget)}円</span>
+            <span>使用済み ${yen.format(sumAmounts(actual))}円</span>
+          </div>
+        </div>
+      `;
+
+      function appendDetails(container, title, rows, limit) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.className = "budget-plan-item";
+        const spent = sumAmounts(rows);
+        summary.textContent = limit === undefined
+          ? `${title}　${yen.format(spent)}円（${rows.length}件）`
+          : `${title}　使用 ${yen.format(spent)}円 / 予算 ${yen.format(limit)}円 / 残り ${yen.format(limit - spent)}円`;
+        if (limit !== undefined && spent > limit) summary.classList.add("diff-up");
+        details.appendChild(summary);
+        rows.slice().sort(newestEntriesFirst).forEach((entry) => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "entry";
+          row.innerHTML = `
+            <span class="entry-main"><span class="entry-name">${escapeHtml(formatShortDate(entry.date))} ${escapeHtml(entry.memo || budgetForEntry(entry)?.memo || category(entry.category).label)}</span></span>
+            <span class="amount-wrap">${yen.format(entry.amount)}円</span>
+          `;
+          row.addEventListener("click", () => openEdit(entry.id));
+          details.appendChild(row);
+        });
+        if (!rows.length) details.insertAdjacentHTML("beforeend", '<div class="budget-plan-item note">支出なし</div>');
+        container.appendChild(details);
+      }
+
+      categories.forEach((cat) => {
+        const categoryPlans = plans.filter((plan) => plan.category === cat.id);
+        if (!categoryPlans.length) return;
+        const group = document.createElement("section");
+        group.className = "budget-group";
+        const limit = sumAmounts(categoryPlans);
+        const spent = sumAmounts(actual.filter((entry) => budgetForEntry(entry)?.category === cat.id));
+        group.innerHTML = `<div class="budget-group-head"><strong>${cat.icon} ${cat.label}</strong><span>使用 ${yen.format(spent)}円 / 予算 ${yen.format(limit)}円 / 残り ${yen.format(limit - spent)}円</span></div>`;
+        categoryPlans.forEach((plan) => appendDetails(group, plan.memo || "小項目なし",
+          actual.filter((entry) => entry.budgetPlanId === plan.id), plan.amount));
+        results.appendChild(group);
+      });
+      appendDetails(results, "予算外", outside);
+      appendDetails(results, "未割り当て", unassigned);
     }
 
     function addBudgetPlan() {
@@ -2187,11 +2347,23 @@
         $("dateInput").value = periodKeyForDate(today) === currentPeriod ? isoDate(today) : isoDate(bounds.start);
       }
       $("paymentInput").value = currentPayment;
-      syncEntryChoiceButtons();
+      updateBudgetChoice();
     }
 
     function addEntry(data) {
       const date = new Date(`${data.date}T00:00:00`);
+      const period = periodKeyForDate(date);
+      const planId = data.budgetChoice.startsWith("plan:") ? data.budgetChoice.slice(5) : "";
+      const plan = budgetPlanRowsForPeriod(period).find((item) => item.id === planId);
+      if (!plan && data.budgetChoice !== "outside") {
+        alert("支出の予算項目を選んでください。");
+        return false;
+      }
+      if (!plan && !data.memo.trim()) {
+        alert("予算外の支出の内容を入力してください。");
+        $("memoInput").focus();
+        return false;
+      }
       const amount = parseAmount(data.amount);
       if (amount <= 0) {
         alert("金額を入力してください");
@@ -2199,10 +2371,12 @@
       }
       state.entries.push({
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        period: periodKeyForDate(date),
+        period,
         date: data.date,
         payment: data.payment,
-        category: data.category,
+        category: plan?.category || data.category,
+        budgetPlanId: plan?.id || "",
+        budgetOutside: data.budgetChoice === "outside",
         memo: data.memo.trim(),
         amount,
         amountExpression: String(data.amount).trim(),
@@ -2225,6 +2399,7 @@
       $("editAmount").value = entry.amountExpression || entry.amount;
       $("editSuica").checked = entry.type === "suica_use";
       $("editPlanned").checked = entry.planned;
+      updateBudgetChoice(true, budgetForEntry(entry) ? `plan:${entry.budgetPlanId}` : entry.budgetOutside ? "outside" : "unassigned");
       $("editModal").classList.add("open");
     }
 
@@ -2233,7 +2408,7 @@
     }
 
     function exportCsv() {
-      const header = ["recordType","id","period","date","payment","category","memo","amount","amountExpression","type","planned","budget","createdAt"];
+      const header = ["recordType","id","period","date","payment","category","memo","amount","amountExpression","type","planned","budget","createdAt","budgetPlanId","budgetOutside"];
       const rows = [];
       state.entries.forEach((entry) => {
         rows.push({
@@ -2248,6 +2423,8 @@
           amountExpression: entry.amountExpression,
           type: entry.type,
           planned: entry.planned,
+          budgetPlanId: entry.budgetPlanId,
+          budgetOutside: entry.budgetOutside,
           createdAt: entry.createdAt
         });
       });
@@ -2354,6 +2531,8 @@
               amountExpression: row.amountExpression || row.amount || "",
               type: row.type || "normal",
               planned: row.planned === "true",
+              budgetPlanId: row.budgetPlanId || "",
+              budgetOutside: row.budgetOutside === "true",
               createdAt: Number(row.createdAt) || Date.now()
             });
             count++;
@@ -2423,13 +2602,11 @@
       });
     });
 
-    $("quickAdd").addEventListener("click", () => {
-      currentView = "add";
-      activateView();
-      syncFormDefaults();
-      $("amountInput").focus();
-      openCalculator("amountInput");
-    });
+    $("dateInput").addEventListener("change", () => updateBudgetChoice());
+    $("entryBudgetGroup").addEventListener("change", () => updateBudgetChoice(false, ""));
+    $("entryBudget").addEventListener("change", () => syncBudgetChoice());
+    $("editDate").addEventListener("change", () => updateBudgetChoice(true));
+    $("editBudget").addEventListener("change", () => syncBudgetChoice(true));
 
     $("presetInput").addEventListener("change", (event) => {
       applyPreset(event.target.value);
@@ -2487,6 +2664,8 @@
         return;
       }
       item.category = $("budgetPlanEditCategory").value;
+      state.entries.filter((entry) => entry.budgetPlanId === item.id && entry.period === item.period)
+        .forEach((entry) => { entry.category = item.category; });
       item.memo = memo;
       item.amount = amount;
       item.amountExpression = $("budgetPlanEditAmount").value.trim();
@@ -2506,6 +2685,7 @@
         date: $("dateInput").value,
         payment: $("paymentInput").value,
         category: $("categoryInput").value,
+        budgetChoice: $("entryBudget").value,
         memo: $("memoInput").value,
         amount: $("amountInput").value,
         type: $("suicaInput").checked ? "suica_use" : "normal",
@@ -2519,12 +2699,17 @@
       updateAmountPreview();
       $("suicaInput").checked = false;
       $("plannedInput").checked = false;
-      currentView = "list";
+      $("entryBudget").value = "";
+      $("entryBudgetGroup").value = "";
+      currentPeriod = periodKeyForDate(new Date(`${$("dateInput").value}T00:00:00`));
+      currentView = "report";
       activateView();
       render();
     });
 
     $("clearForm").addEventListener("click", () => {
+      $("entryBudgetGroup").value = "";
+      updateBudgetChoice(false, "");
       $("presetInput").value = "";
       $("memoInput").value = "";
       $("amountInput").value = "";
@@ -2537,17 +2722,20 @@
       event.preventDefault();
       const entry = state.entries.find((item) => item.id === $("editId").value);
       if (!entry) return;
-      const date = new Date(`${$("editDate").value}T00:00:00`);
-      entry.date = $("editDate").value;
-      entry.period = periodKeyForDate(date);
-      entry.payment = $("editPayment").value;
-      entry.category = $("editCategory").value;
-      entry.memo = $("editMemo").value.trim();
       const amount = parseAmount($("editAmount").value);
       if (amount <= 0) {
         alert("金額を入力してください");
         return;
       }
+      const date = new Date(`${$("editDate").value}T00:00:00`);
+      entry.date = $("editDate").value;
+      entry.period = periodKeyForDate(date);
+      entry.payment = $("editPayment").value;
+      entry.category = $("editCategory").value;
+      const budgetChoice = $("editBudget").value;
+      entry.budgetPlanId = budgetChoice.startsWith("plan:") ? budgetChoice.slice(5) : "";
+      entry.budgetOutside = budgetChoice === "outside";
+      entry.memo = $("editMemo").value.trim();
       entry.amount = amount;
       entry.amountExpression = $("editAmount").value.trim();
       entry.type = $("editSuica").checked ? "suica_use" : "normal";

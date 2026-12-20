@@ -187,7 +187,7 @@
     .payment-tab strong { font-size: 12px; }
     .payment-tab span { overflow-wrap: anywhere; }
     .budget-row[hidden] { display: none; }
-    #entryCategoryStep[hidden] { display: none; }
+    #entryCategoryStep[hidden], #editCategoryField[hidden] { display: none; }
     .budget-results { margin-bottom: 22px; }
     .budget-results details { border-bottom: 1px solid var(--line); }
     .budget-results summary { cursor: pointer; overflow-wrap: anywhere; }
@@ -357,6 +357,16 @@
 
     .entry-text {
       min-width: 0;
+    }
+
+    .entry.budget-unassigned { background: #fff9ef; }
+
+    .entry-budget-status {
+      display: block;
+      margin-top: 3px;
+      color: #78511d;
+      font-size: 12px;
+      font-weight: 500;
     }
 
     .entry-name {
@@ -1400,7 +1410,7 @@
             <select class="select" id="editPayment"></select>
           </label>
         </div>
-        <label>
+        <label id="editCategoryField">
           <span class="field-label">カテゴリー</span>
           <select class="select" id="editCategory"></select>
         </label>
@@ -1812,26 +1822,15 @@
       let group = groups.value;
       if (value?.startsWith("plan:")) {
         group = plans.find((plan) => `plan:${plan.id}` === value)?.category ?? "";
-      } else if (value === "outside" || value === "unassigned") {
-        group = value;
       }
       groups.replaceChildren(new Option("カテゴリーを選ぶ", ""));
-      categories.filter((cat) => plans.some((plan) => plan.category === cat.id))
-        .forEach((cat) => groups.add(new Option(cat.label, cat.id)));
-      groups.add(new Option("予算外の支出", "outside"));
-      if (editing) groups.add(new Option("未割り当て", "unassigned"));
+      categories.forEach((cat) => groups.add(new Option(cat.label, cat.id)));
       groups.value = Array.from(groups.options).some((option) => option.value === group) ? group : "";
 
       const groupPlans = plans.filter((plan) => plan.category === groups.value);
-      $(editing ? "editBudgetItemField" : "entryBudgetItemField").hidden = !groupPlans.length;
-      select.disabled = !groupPlans.length;
+      $(editing ? "editBudgetItemField" : "entryBudgetItemField").hidden = !groups.value;
+      select.disabled = !groups.value;
       select.replaceChildren(new Option("小項目を選ぶ", ""));
-      if (groups.value === "outside" || groups.value === "unassigned") {
-        select.add(new Option(groups.selectedOptions[0].text, groups.value));
-        select.value = groups.value;
-        syncBudgetChoice(editing);
-        return;
-      }
       const actual = actualCategoryRowsForPeriod(period);
       groupPlans.forEach((plan) => {
         const spent = sumAmounts(actual.filter((entry) => entry.budgetPlanId === plan.id));
@@ -1840,18 +1839,21 @@
           `plan:${plan.id}`
         ));
       });
+      if (groups.value) {
+        select.add(new Option("予算外の支出", "outside"));
+        if (editing) select.add(new Option("未割り当て", "unassigned"));
+      }
       select.value = Array.from(select.options).some((option) => option.value === previous) ? previous : "";
       syncBudgetChoice(editing);
     }
 
     function syncBudgetChoice(editing = false) {
-      const value = $(editing ? "editBudget" : "entryBudget").value;
-      const plan = value.startsWith("plan:") && state.budgetPlans.find((item) => item.id === value.slice(5));
+      const group = $(editing ? "editBudgetGroup" : "entryBudgetGroup").value;
       const categoryInput = $(editing ? "editCategory" : "categoryInput");
-      if (plan) categoryInput.value = plan.category;
-      categoryInput.disabled = Boolean(plan);
+      if (group) categoryInput.value = group;
+      categoryInput.disabled = Boolean(group);
+      $(editing ? "editCategoryField" : "entryCategoryStep").hidden = Boolean(group);
       if (!editing) {
-        $("entryCategoryStep").hidden = Boolean(plan);
         syncEntryChoiceButtons();
       }
     }
@@ -1955,6 +1957,8 @@
         const suicaPrefix = entry.type === "suica_use" ? "S" : "";
         const row = document.createElement("button");
         row.className = "entry";
+        const unassigned = !entry.budgetOutside && !budgetForEntry(entry);
+        row.classList.toggle("budget-unassigned", unassigned);
         row.type = "button";
         row.innerHTML = `
           <span class="entry-main">
@@ -1962,6 +1966,7 @@
             <span class="entry-text">
               <span class="entry-name">${entry.planned ? "🔒" : ""}${formatShortDate(entry.date)} ${suicaPrefix}${escapeHtml(entry.memo || cat.label)}</span>
               ${showAllPayments ? `<small class="note">${escapeHtml(paymentLabel(entry.payment))}</small>` : ""}
+              ${unassigned ? '<small class="entry-budget-status">予算未設定</small>' : ""}
             </span>
           </span>
           <span class="amount-wrap">
@@ -2508,6 +2513,7 @@
       $("editAmount").value = entry.amountExpression || entry.amount;
       $("editSuica").checked = entry.type === "suica_use";
       $("editPlanned").checked = entry.planned;
+      $("editBudgetGroup").value = category(entry.category).id;
       updateBudgetChoice(true, budgetForEntry(entry) ? `plan:${entry.budgetPlanId}` : entry.budgetOutside ? "outside" : "unassigned");
       $("editModal").classList.add("open");
     }

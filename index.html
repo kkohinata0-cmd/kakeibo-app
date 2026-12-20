@@ -9,28 +9,36 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="apple-touch-icon.png">
   <title>家計簿</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&amp;display=swap">
   <style>
     :root {
       color-scheme: light;
       --sand: #c7a982;
       --sand-dark: #a9875c;
-      --theme-start: #e6a0a5;
-      --theme-end: #eba65f;
-      --theme-soft: #fff0e9;
+      --theme-start: #c6dcf2;
+      --theme-end: #e4d8f2;
+      --theme-soft: #f5f3fc;
       --theme-gradient:
         radial-gradient(circle at 24% 18%, rgba(255,255,255,.18), transparent 28%),
         radial-gradient(circle at 78% 26%, rgba(255,244,219,.16), transparent 30%),
         linear-gradient(135deg, var(--theme-start), var(--theme-end));
-      --ink: #171717;
-      --muted: #7a7a7a;
-      --line: #d9dde2;
-      --paper: #fffaf8;
-      --panel: #f7f1e8;
+      --theme-ink: #493c55;
+      --theme-accent: #386d9b;
+      --ink: #3d3440;
+      --muted: #685d6c;
+      --line: #e0d8e3;
+      --paper: #fffafd;
+      --panel: var(--theme-soft);
       --danger: #d84b4b;
       --ok: #2f8f5a;
       --shadow: 0 10px 28px rgba(31, 25, 16, .14);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @supports (color: color-mix(in srgb, white, black)) {
+      :root {
+        --theme-ink: color-mix(in srgb, var(--theme-accent) 52%, #382c42);
+      }
     }
 
     * { box-sizing: border-box; }
@@ -41,7 +49,7 @@
       margin: 0;
       font-family: "Zen Maru Gothic", ui-rounded, "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro",
         "Hiragino Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #0b0b0b;
+      background: var(--theme-soft);
       color: var(--ink);
       letter-spacing: 0;
     }
@@ -50,6 +58,8 @@
       font: inherit;
       color: inherit;
     }
+
+    strong, b, h1, h2, h3, th { font-weight: 500; }
 
     button {
       border: 0;
@@ -73,8 +83,8 @@
       z-index: 20;
       padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 54px;
       overflow: hidden;
-      background: linear-gradient(#ffffff38, #ffffff38), var(--theme-gradient);
-      color: #312338;
+      background: linear-gradient(118deg, var(--theme-start), var(--theme-soft) 53%, var(--theme-end));
+      color: var(--theme-ink);
     }
 
     .topbar-wave {
@@ -86,12 +96,28 @@
       pointer-events: none;
     }
 
+    .topbar.budget-mode {
+      padding-bottom: 38px;
+    }
+
+    .topbar .icon-btn { color: var(--theme-ink); }
+    .budget-mode .topbar-wave { height: 34px; }
+    .topbar-wave-feather { display: none; }
+    .budget-mode .topbar-wave-feather { display: inline; filter: blur(4px); }
+    .budget-mode .topbar-wave-edge { transform: translateY(6px); }
+
     .topline {
       display: grid;
       grid-template-columns: 44px 1fr 44px;
       align-items: center;
       gap: 8px;
     }
+
+    .header-caption {
+      min-width: 0;
+    }
+
+    .header-caption .period { overflow-wrap: anywhere; }
 
     .icon-btn {
       width: 44px;
@@ -119,7 +145,7 @@
       margin-top: 4px;
       text-align: center;
       font-size: 12px;
-      color: #3c2b41;
+      color: inherit;
     }
 
     .payment-tabs {
@@ -134,7 +160,7 @@
       padding: 8px 6px;
       border-radius: 8px;
       background: rgba(255,255,255,.53);
-      color: #312338;
+      color: var(--theme-ink);
       font-size: 13px;
       display: grid;
       gap: 2px;
@@ -143,13 +169,13 @@
 
     .payment-tab.active {
       background: #fff;
-      color: #6f5738;
-      box-shadow: 0 4px 12px rgba(75, 55, 22, .16);
+      color: var(--theme-ink);
+      box-shadow: 0 2px 8px rgba(56,44,66,.12);
     }
 
     .payment-tab strong {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .topbar.focus-mode .payment-tabs {
@@ -197,7 +223,7 @@
 
     .summary-value {
       font-size: 20px;
-      font-weight: 750;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -243,7 +269,7 @@
       border-radius: 8px;
       background: var(--sand-dark);
       color: #fff;
-      font-weight: 700;
+      font-weight: 500;
       padding: 0 12px;
     }
 
@@ -295,7 +321,7 @@
       align-items: center;
       gap: 5px;
       font-size: 16px;
-      font-weight: 750;
+      font-weight: 500;
       line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
@@ -333,11 +359,11 @@
       width: min(100vw, 520px);
       z-index: 25;
       padding: 8px 10px calc(8px + var(--safe-bottom));
-      background: var(--paper);
+      background: linear-gradient(135deg, var(--theme-start), var(--theme-end));
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 4px;
-      color: #594b5c;
+      color: var(--theme-ink);
       border-radius: 24px 24px 0 0;
       box-shadow: 0 -3px 20px rgba(64,38,60,.10);
     }
@@ -353,8 +379,8 @@
     }
 
     .nav-btn.active {
-      background: var(--theme-soft);
-      color: #312338;
+      background: rgba(255,255,255,.76);
+      color: var(--theme-ink);
     }
 
     .panel-pad {
@@ -363,7 +389,7 @@
 
     .section-title {
       font-size: 15px;
-      font-weight: 750;
+      font-weight: 500;
       margin: 8px 0 10px;
     }
 
@@ -401,12 +427,13 @@
       min-height: 46px;
       border-radius: 8px;
       padding: 0 14px;
-      font-weight: 750;
+      font-weight: 500;
     }
 
     .primary-btn {
-      background: var(--sand-dark);
-      color: #fff;
+      background: var(--theme-gradient);
+      color: var(--theme-ink);
+      border: 1px solid var(--line);
     }
 
     .ghost-btn {
@@ -440,12 +467,6 @@
       margin: 2px 0 14px;
     }
 
-    .entry-form-head h1 {
-      margin: 0;
-      font-size: 22px;
-      line-height: 1.25;
-    }
-
     .entry-form-head p {
       margin: 0;
       color: var(--muted);
@@ -476,7 +497,7 @@
       align-items: center;
       gap: 8px;
       font-size: 14px;
-      font-weight: 750;
+      font-weight: 500;
     }
 
     .entry-step-number {
@@ -487,9 +508,9 @@
       flex: 0 0 auto;
       border-radius: 50%;
       background: var(--theme-gradient);
-      color: #fff;
+      color: var(--theme-ink);
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 500;
     }
 
     .amount-entry {
@@ -499,14 +520,14 @@
       background: var(--theme-soft);
       text-align: right;
       font-size: 25px;
-      font-weight: 750;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
     }
 
     .amount-entry::placeholder {
       color: #9b887b;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .entry-choice-grid {
@@ -534,7 +555,7 @@
       place-items: center;
       gap: 2px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 500;
       text-align: center;
     }
 
@@ -544,10 +565,10 @@
     }
 
     .entry-choice.active {
-      border-color: var(--theme-end);
+      border-color: var(--sand);
       background: var(--theme-soft);
-      color: #5e4330;
-      box-shadow: inset 0 0 0 1px var(--theme-end);
+      color: var(--theme-ink);
+      box-shadow: inset 0 0 0 1px var(--sand);
     }
 
     .visually-hidden-select {
@@ -598,7 +619,7 @@
       background: #eef2f4;
       color: #2b333a;
       font-size: 25px;
-      font-weight: 650;
+      font-weight: 500;
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
@@ -611,7 +632,7 @@
 
     .calc-key.equal {
       background: var(--theme-gradient);
-      color: #fff;
+      color: var(--theme-ink);
     }
 
     .calc-key.wide {
@@ -629,7 +650,7 @@
       min-height: 58px;
       padding: 10px 12px;
       font-size: 28px;
-      font-weight: 650;
+      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -737,7 +758,7 @@
 
     .breakdown-row strong,
     .budget-group-head strong {
-      font-weight: 750;
+      font-weight: 500;
     }
 
     .budget-plan-form {
@@ -757,6 +778,20 @@
       background: linear-gradient(180deg, var(--paper), var(--theme-soft));
       text-align: center;
     }
+
+    [data-view="budgetPlan"] > .panel-pad { padding-top: 0; }
+    [data-view="budgetPlan"] .budget-total-card { padding-top: 7px; }
+
+    .budget-category-section .section-title,
+    .budget-category-section .budget-category-name,
+    .budget-category-section .budget-category-metric strong:not(.negative),
+    .budget-category-section .budget-plan-main,
+    .budget-category-section .budget-amount-edit {
+      color: var(--theme-ink);
+      font-weight: 500;
+    }
+
+    .budget-category-section .budget-category-metric strong.negative { font-weight: 500; }
 
     .budget-total-card span {
       color: var(--muted);
@@ -809,7 +844,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font-weight: 800;
+      font-weight: 500;
     }
 
     .budget-category-name span:first-child {
@@ -881,14 +916,14 @@
       border-radius: 8px;
       background: #fff;
       color: var(--ink);
-      font-weight: 750;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
     }
 
     .budget-amount-edit small {
       color: var(--theme-end);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .bar {
@@ -985,7 +1020,7 @@
 
     .comparison-table th {
       color: var(--muted);
-      font-weight: 650;
+      font-weight: 500;
       background: var(--theme-soft);
     }
 
@@ -1043,7 +1078,7 @@
     <header class="topbar">
       <div class="topline">
         <button class="icon-btn" id="prevMonth" aria-label="前の月">‹</button>
-        <div>
+        <div class="header-caption">
           <h1 class="title" id="monthTitle">予算</h1>
           <div class="period" id="periodLabel">5/28 - 6/27</div>
         </div>
@@ -1051,7 +1086,9 @@
       </div>
       <div class="payment-tabs" id="paymentTabs"></div>
       <svg class="topbar-wave" viewBox="0 0 400 50" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M0 45 C55 0 112 3 177 10 S330 40 400 0 V50 H0 Z"/>
+        <defs><path id="headerWaveShape" d="M-12 55 C55 0 112 3 177 10 S330 40 412 -7 V64 H-12 Z"/></defs>
+        <use class="topbar-wave-feather" href="#headerWaveShape"/>
+        <use class="topbar-wave-edge" href="#headerWaveShape"/>
       </svg>
     </header>
 
@@ -1080,7 +1117,6 @@
       <section class="view" data-view="add">
         <div class="panel-pad">
           <div class="entry-form-head">
-            <h1>支出を入力</h1>
             <p id="entryPeriodHint">今月分の支出</p>
           </div>
           <form class="form-grid" id="entryForm">
@@ -1259,7 +1295,7 @@
             </div>
             <button class="primary-btn" type="submit">予算に追加</button>
           </form>
-          <div>
+          <div class="budget-category-section">
             <div class="section-title">カテゴリー別 予算と残り</div>
             <div class="budget-plan-list" id="budgetPlanList"></div>
           </div>
@@ -1424,18 +1460,18 @@
       { id: "star", label: "★", icon: "⭐", color: "#d5c0ee" }
     ];
     const monthlyThemes = [
-      { name: "新春", start: "#d29d64", end: "#de6f82", soft: "#fff5ee" },
-      { name: "梅の香", start: "#d77fa2", end: "#efb26f", soft: "#fff2f6" },
-      { name: "桜", start: "#f19bb0", end: "#ffc39b", soft: "#fff3f6" },
-      { name: "花霞", start: "#cec17b", end: "#f0a3a1", soft: "#fff6ef" },
-      { name: "新緑", start: "#7fba95", end: "#e8bc67", soft: "#f1fbf3" },
-      { name: "紫陽花", start: "#9a96d3", end: "#83cbc7", soft: "#f3f5ff" },
-      { name: "誕生月", start: "#ff74a3", end: "#ffac5f", soft: "#fff2ec" },
-      { name: "夏祭り", start: "#4aa6b6", end: "#f6a05d", soft: "#f0fbfa" },
-      { name: "月見", start: "#55b8c5", end: "#f3c65f", soft: "#effbfa" },
-      { name: "金木犀", start: "#ff8d72", end: "#f4c84f", soft: "#fff6e8" },
-      { name: "紅葉", start: "#ed7288", end: "#a889d8", soft: "#fff1f5" },
-      { name: "冬灯り", start: "#54acd0", end: "#ee91b0", soft: "#eef9fc" }
+      { name: "雪とすみれ", start: "#c6dcf2", end: "#e4d8f2", soft: "#f5f3fc", header: ["#386d9b", "#8055a6"] },
+      { name: "チェリーピンク", start: "#f3b6ce", end: "#f8d7e3", soft: "#fff3f8", header: ["#b63c72", "#9c487d"] },
+      { name: "桜とミント", start: "#f8cbd8", end: "#d0eee5", soft: "#fff4f7", header: ["#aa4071", "#17786a"] },
+      { name: "ピーチの光", start: "#f8d2bb", end: "#f9d2df", soft: "#fff5ef", header: ["#ab5439", "#ac426e"] },
+      { name: "ミントとレモン", start: "#bde9dd", end: "#f6e8b5", soft: "#f3fcf6", header: ["#18786a", "#816406"] },
+      { name: "紫陽花", start: "#ded2f1", end: "#c7e4f3", soft: "#f5f2fc", header: ["#8050aa", "#326f9a"] },
+      { name: "コーラルサンライズ", start: "#f5b5a0", end: "#fae3b6", soft: "#fff5ed", header: ["#b74849", "#a05b19"] },
+      { name: "ペールブルー", start: "#bde2f6", end: "#ceeee9", soft: "#f1faff", header: ["#26719e", "#16796f"] },
+      { name: "月夜のラベンダー", start: "#d9c8ea", end: "#eed0e7", soft: "#faf2fb", header: ["#7951a0", "#a3437e"] },
+      { name: "コーラルオレンジ", start: "#f6b7a6", end: "#fbdc9e", soft: "#fff6eb", header: ["#b74452", "#9e5a15"] },
+      { name: "ローズとライラック", start: "#edb8d0", end: "#ddc8e9", soft: "#fcf2f8", header: ["#a94269", "#7f52a0"] },
+      { name: "冬空と綿あめ", start: "#c7def5", end: "#f7cedf", soft: "#f5f6fe", header: ["#386e9f", "#a54475"] }
     ];
 
     let state = loadState();
@@ -1668,12 +1704,14 @@
     function applyMonthlyTheme() {
       const month = Number(currentPeriod.slice(4, 6));
       const theme = monthlyThemes[month - 1];
+      const [headerStart, headerEnd] = theme.header;
       const root = document.documentElement;
+      root.style.setProperty("--theme-accent", headerStart);
       root.style.setProperty("--theme-start", theme.start);
       root.style.setProperty("--theme-end", theme.end);
       root.style.setProperty("--theme-soft", theme.soft);
-      root.style.setProperty("--sand", theme.start);
-      root.style.setProperty("--sand-dark", theme.end);
+      root.style.setProperty("--sand", headerStart);
+      root.style.setProperty("--sand-dark", headerEnd);
       $("periodLabel").dataset.theme = theme.name;
     }
 
@@ -1787,7 +1825,9 @@
     function render() {
       const bounds = periodBounds(currentPeriod);
       applyMonthlyTheme();
-      document.querySelector(".topbar").classList.toggle("focus-mode", currentView !== "list");
+      const topbar = document.querySelector(".topbar");
+      topbar.classList.toggle("focus-mode", currentView !== "list");
+      topbar.classList.toggle("budget-mode", currentView === "budgetPlan");
       if (currentView === "budgetPlan") {
         $("monthTitle").textContent = "予算";
         $("periodLabel").textContent = `${currentPeriod.slice(0, 4)}年${labelMonth(currentPeriod)}`;

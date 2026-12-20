@@ -197,6 +197,50 @@
     .budget-results .entry-name { display: block; white-space: normal; overflow-wrap: anywhere; }
     .budget-results .amount-wrap { text-align: right; overflow-wrap: anywhere; }
     .budget-results .budget-plan-item { display: block; }
+    .budget-results details:last-child { border-bottom: 0; }
+    .result-summary { padding: 12px; list-style: none; }
+    .result-summary::-webkit-details-marker { display: none; }
+    .result-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      color: var(--theme-ink);
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .result-heading::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      margin: 0 5px 4px 0;
+      border: solid currentColor;
+      border-width: 0 1px 1px 0;
+      transform: rotate(45deg);
+    }
+    details[open] > .result-summary .result-heading::after {
+      transform: translateY(4px) rotate(225deg);
+    }
+    .result-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 9px 0 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .result-metrics > div { min-width: 0; padding: 6px 7px; }
+    .result-metrics > div + div { border-left: 1px solid var(--line); }
+    .result-metrics dt { font-size: 11px; color: var(--muted); }
+    .result-metrics dd {
+      margin: 2px 0 0;
+      font-size: 14px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-remaining { background: var(--theme-soft); color: var(--theme-ink); }
+    .result-outside-total { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
 
     .summary {
       display: grid;
@@ -2143,6 +2187,7 @@
 
     function renderBudgetResults() {
       const results = $("budgetResults");
+      const openGroups = new Set(Array.from(results.querySelectorAll("details[open]"), (group) => group.dataset.resultKey));
       const plans = budgetPlanRowsForPeriod();
       const actual = actualCategoryRowsForPeriod(currentPeriod);
       const outside = actual.filter((entry) => !budgetForEntry(entry) && entry.budgetOutside);
@@ -2160,16 +2205,34 @@
         </div>
       `;
 
-      function appendDetails(container, title, rows, limit) {
+      function resultMetrics(limit, spent) {
+        const left = limit - spent;
+        return `<dl class="result-metrics">
+          <div><dt>予算</dt><dd>${yen.format(limit)}円</dd></div>
+          <div><dt>使用済み</dt><dd>${yen.format(spent)}円</dd></div>
+          <div class="result-remaining"><dt>残り</dt><dd class="${left < 0 ? "diff-up" : ""}">${yen.format(left)}円</dd></div>
+        </dl>`;
+      }
+
+      function makeGroup(key, title, content, className) {
         const details = document.createElement("details");
+        details.className = className;
+        details.dataset.resultKey = `${currentPeriod}:${key}`;
+        details.open = openGroups.has(details.dataset.resultKey);
         const summary = document.createElement("summary");
-        summary.className = "budget-plan-item";
-        const spent = sumAmounts(rows);
-        summary.textContent = limit === undefined
-          ? `${title}　${yen.format(spent)}円（${rows.length}件）`
-          : `${title}　使用 ${yen.format(spent)}円 / 予算 ${yen.format(limit)}円 / 残り ${yen.format(limit - spent)}円`;
-        if (limit !== undefined && spent > limit) summary.classList.add("diff-up");
+        summary.className = "result-summary";
+        if (className) summary.classList.add("budget-group-head");
+        summary.innerHTML = `<span class="result-heading"><span>${escapeHtml(title)}</span></span>${content}`;
         details.appendChild(summary);
+        return details;
+      }
+
+      function appendDetails(container, key, title, rows, limit) {
+        const spent = sumAmounts(rows);
+        const content = limit === undefined
+          ? `<span class="result-outside-total">${yen.format(spent)}円（${rows.length}件）</span>`
+          : resultMetrics(limit, spent);
+        const details = makeGroup(key, title, content, limit === undefined ? "budget-group" : "");
         rows.slice().sort(newestEntriesFirst).forEach((entry) => {
           const row = document.createElement("button");
           row.type = "button";
@@ -2188,17 +2251,15 @@
       categories.forEach((cat) => {
         const categoryPlans = plans.filter((plan) => plan.category === cat.id);
         if (!categoryPlans.length) return;
-        const group = document.createElement("section");
-        group.className = "budget-group";
         const limit = sumAmounts(categoryPlans);
         const spent = sumAmounts(actual.filter((entry) => budgetForEntry(entry)?.category === cat.id));
-        group.innerHTML = `<div class="budget-group-head"><strong>${cat.icon} ${cat.label}</strong><span>使用 ${yen.format(spent)}円 / 予算 ${yen.format(limit)}円 / 残り ${yen.format(limit - spent)}円</span></div>`;
-        categoryPlans.forEach((plan) => appendDetails(group, plan.memo || "小項目なし",
+        const group = makeGroup(`category:${cat.id}`, `${cat.icon} ${cat.label}`, resultMetrics(limit, spent), "budget-group");
+        categoryPlans.forEach((plan) => appendDetails(group, `plan:${plan.id}`, plan.memo || "小項目なし",
           actual.filter((entry) => entry.budgetPlanId === plan.id), plan.amount));
         results.appendChild(group);
       });
-      appendDetails(results, "予算外", outside);
-      appendDetails(results, "未割り当て", unassigned);
+      appendDetails(results, "outside", "予算外", outside);
+      appendDetails(results, "unassigned", "未割り当て", unassigned);
     }
 
     function addBudgetPlan() {

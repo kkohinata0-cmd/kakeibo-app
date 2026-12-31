@@ -1321,6 +1321,10 @@
 
       <section class="view active" data-view="budgetPlan">
         <div class="panel-pad settings-stack">
+          <label>
+            <span class="field-label">予算を支払い方法別に表示</span>
+            <select class="select" id="budgetPlanFilter"></select>
+          </label>
           <div class="budget-total-card">
             <span id="budgetPlanMonthLabel">今月の残り予算</span>
             <strong id="budgetPlanGrandTotal">0円</strong>
@@ -1330,6 +1334,10 @@
             </div>
           </div>
           <form class="budget-plan-form" id="budgetPlanForm">
+            <label>
+              <span class="field-label">支払い方法</span>
+              <select class="select" id="budgetPlanPayment" required></select>
+            </label>
             <label>
               <span class="field-label">カテゴリー</span>
               <select class="select visually-hidden-select" id="budgetPlanCategory" aria-label="予算カテゴリー"></select>
@@ -1479,6 +1487,10 @@
       <h2>予算項目を編集</h2>
       <form class="form-grid" id="budgetPlanEditForm">
         <input type="hidden" id="budgetPlanEditId">
+        <label>
+          <span class="field-label">支払い方法</span>
+          <select class="select" id="budgetPlanEditPayment"></select>
+        </label>
         <label>
           <span class="field-label">カテゴリー</span>
           <select class="select" id="budgetPlanEditCategory"></select>
@@ -2130,11 +2142,15 @@
     }
 
     function renderBudgetPlans() {
-      const rows = budgetPlanRowsForPeriod();
-      const budgetTotal = rows.reduce((sum, item) => sum + item.amount, 0);
-      const spentTotal = actualTotalForPeriod(currentPeriod);
+      const payment = $("budgetPlanFilter").value;
+      const rows = budgetPlanRowsForPeriod().filter((item) => !payment || item.payment === payment);
+      const actual = actualCategoryRowsForPeriod(currentPeriod)
+        .filter((entry) => !payment || entry.payment === payment);
+      const budgetTotal = sumAmounts(rows);
+      const spentTotal = sumAmounts(actual);
       const remainingTotal = budgetTotal - spentTotal;
-      $("budgetPlanMonthLabel").textContent = `${labelMonth(currentPeriod)}の残り予算（全支出を反映）`;
+      const scope = payment ? paymentLabel(payment) : "すべて";
+      $("budgetPlanMonthLabel").textContent = `${labelMonth(currentPeriod)}の残り予算（${scope}）`;
       $("budgetPlanGrandTotal").textContent = `${yen.format(remainingTotal)}円`;
       $("budgetPlanGrandTotal").classList.toggle("minus", remainingTotal < 0);
       $("budgetPlanGrandTotal").classList.toggle("plus", remainingTotal >= 0);
@@ -2146,7 +2162,7 @@
       categories.forEach((cat) => {
         const categoryRows = rows.filter((item) => item.category === cat.id);
         const categoryBudget = categoryRows.reduce((sum, item) => sum + item.amount, 0);
-        const categorySpent = sumAmounts(actualCategoryRowsForPeriod(currentPeriod)
+        const categorySpent = sumAmounts(actual
           .filter((entry) => budgetForEntry(entry)?.category === cat.id));
         const categoryRemaining = categoryBudget - categorySpent;
         const group = document.createElement("div");
@@ -2165,13 +2181,14 @@
           group.insertAdjacentHTML("beforeend", `<div class="budget-plan-item"><span class="note">予算項目はまだありません</span><span></span><span></span></div>`);
         } else {
           categoryRows.forEach((item) => {
-            const spent = sumAmounts(actualCategoryRowsForPeriod(currentPeriod)
+            const spent = sumAmounts(actual
               .filter((entry) => entry.budgetPlanId === item.id));
             const row = document.createElement("div");
             row.className = "budget-plan-item";
             row.innerHTML = `
               <div class="budget-plan-main">
                 <span>${escapeHtml(item.memo || "小項目なし")}</span>
+                <small>${item.payment ? escapeHtml(paymentLabel(item.payment)) : "支払い方法未設定"}</small>
                 <small>使用 ${yen.format(spent)}円 / 残り ${yen.format(item.amount - spent)}円</small>
               </div>
               <button class="budget-amount-edit" type="button" aria-label="予算項目を編集">
@@ -2278,6 +2295,11 @@
     function addBudgetPlan() {
       const amount = parseAmount($("budgetPlanAmount").value);
       const memo = $("budgetPlanMemo").value.trim();
+      const payment = $("budgetPlanPayment").value;
+      if (!payments.some((method) => method.id === payment)) {
+        alert("支払い方法を選んでください");
+        return;
+      }
       if (!memo) {
         alert("小項目を入力してください");
         return;
@@ -2290,6 +2312,7 @@
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
         period: currentPeriod,
         category: $("budgetPlanCategory").value,
+        payment,
         memo,
         amount,
         amountExpression: $("budgetPlanAmount").value.trim(),
@@ -2307,6 +2330,7 @@
       if (!item) return;
       $("budgetPlanEditId").value = item.id;
       $("budgetPlanEditCategory").value = item.category || "star";
+      $("budgetPlanEditPayment").value = payments.some((method) => method.id === item.payment) ? item.payment : "";
       $("budgetPlanEditMemo").value = item.memo || "";
       $("budgetPlanEditAmount").value = item.amountExpression || String(item.amount);
       updateBudgetPlanEditAmountPreview();
@@ -2386,6 +2410,9 @@
 
     function fillSelects() {
       const paymentOptions = payments.map((item) => `<option value="${item.id}">${item.label}</option>`).join("");
+      $("budgetPlanFilter").innerHTML = '<option value="">すべて</option>' + paymentOptions;
+      $("budgetPlanPayment").innerHTML = '<option value="">支払い方法を選ぶ</option>' + paymentOptions;
+      $("budgetPlanEditPayment").innerHTML = '<option value="">未設定</option>' + paymentOptions;
       $("paymentInput").innerHTML = paymentOptions;
       $("editPayment").innerHTML = paymentOptions;
       $("presetPayment").innerHTML = paymentOptions;
@@ -2563,6 +2590,7 @@
           id: plan.id,
           period: plan.period,
           category: plan.category || "star",
+          payment: plan.payment,
           memo: plan.memo,
           amount: plan.amount,
           amountExpression: plan.amountExpression,
@@ -2669,6 +2697,7 @@
               id: row.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
               period: row.period || currentPeriod,
               category: categories.some((cat) => cat.id === row.category) ? row.category : "star",
+              payment: payments.some((method) => method.id === row.payment) ? row.payment : "",
               memo: row.memo || "",
               amount: parseAmount(row.amount),
               amountExpression: row.amountExpression || row.amount || "",
@@ -2760,6 +2789,11 @@
       saveCurrentPreset();
     });
 
+    $("budgetPlanFilter").addEventListener("change", () => {
+      $("budgetPlanPayment").value = $("budgetPlanFilter").value;
+      renderBudgetPlans();
+    });
+
     $("budgetPlanForm").addEventListener("submit", (event) => {
       event.preventDefault();
       addBudgetPlan();
@@ -2780,6 +2814,7 @@
         return;
       }
       item.category = $("budgetPlanEditCategory").value;
+      item.payment = $("budgetPlanEditPayment").value;
       state.entries.filter((entry) => entry.budgetPlanId === item.id && entry.period === item.period)
         .forEach((entry) => { entry.category = item.category; });
       item.memo = memo;
